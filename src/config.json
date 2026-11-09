@@ -1,0 +1,45 @@
+{
+  "seed": 230,
+  "scales": {
+    "debug": { "n_riders": 512 },
+    "full": { "n_riders": 4096 }
+  },
+  "candidates_per_rider": 32,
+  "splits": { "train": 0.8, "dev": 0.1, "test": 0.1 },
+  "map": { "width_km": 400.0, "height_km": 200.0, "region_grid": [4, 2] },
+  "features": {
+    "bike_type": {
+      "categories": ["cruiser", "sport", "touring", "adv", "standard"],
+      "probs": [0.3, 0.25, 0.2, 0.15, 0.1]
+    },
+    "riding_style": {
+      "categories": ["relaxed", "spirited", "longhaul", "offroad"],
+      "probs": [0.35, 0.3, 0.2, 0.15]
+    },
+    "available_days": { "weekday_prob": 0.35, "weekend_prob": 0.7 },
+    "max_meetup_km": { "low": 10.0, "high": 100.0 },
+    "trip_type": { "categories": ["day", "multiday"], "probs": [0.7, 0.3] },
+    "pace": { "mean": 5.5, "std": 2.0, "min": 1, "max": 10 },
+    "miles_per_day": { "mean": 180.0, "std": 70.0, "min": 50.0, "max": 400.0 },
+    "stop_frequency": { "probs": [0.1, 0.25, 0.3, 0.25, 0.1], "min": 1, "max": 5 },
+    "weather_tolerance": { "mean": 5.5, "std": 2.0, "min": 1, "max": 10 },
+    "age": { "mean": 38.0, "std": 10.0, "min": 18, "max": 70 },
+    "experience": { "gamma_shape": 2.0, "gamma_scale": 2.5, "age_coef": 0.25, "max_years": 30 },
+    "sex": { "categories": ["m", "f"], "probs": [0.8, 0.2] }
+  },
+  "oracle": {
+    "weights": {
+      "pace": 0.25,
+      "riding_style": 0.2,
+      "bike_type": 0.15,
+      "miles_per_day": 0.15,
+      "stop_frequency": 0.1,
+      "experience": 0.1,
+      "weather_tolerance": 0.05
+    },
+    "noise_sigma": 0.075,
+    "threshold": 0.65,
+    "target_positive_rate": [0.25, 0.35]
+  },
+  "eval": { "pool_cap": 100, "ndcg_k": 10, "precision_k": 10 }
+}

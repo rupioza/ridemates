@@ -1,0 +1,20 @@
+# Environment and generated artifacts (regenerate from config + seed)
+.venv/
+data/
+__pycache__/
+*.pyc
+
+# Local-only: personal identifiers and course-internal materials — never push
+project_brief.md
+proposal.md
+resources/
+submissions/
+docs/
+
+# LaTeX build junk
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
