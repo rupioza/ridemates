@@ -15,15 +15,15 @@ import numpy as np
 from baselines import (cosine_scores, logreg_scores, oracle_noisy_scores,
                        pair_abs_diff, random_scores, train_logreg)
 from features import encode_riders, standardize
-from generate import PROJECT_DIR, load_config
+from generate import PROJECT_DIR, data_dir, load_config
 from metrics import ndcg_at_k, precision_at_k, roc_auc
 
 RIDER_KEYS = ("xy", "region", "days", "trip", "max_km", "bike", "style",
               "pace", "miles", "stops", "weather", "age", "experience", "sex")
 
 
-def load_dataset(scale):
-    path = PROJECT_DIR / "data" / scale / "dataset.npz"
+def load_dataset(scale, cfg):
+    path = data_dir(scale, cfg) / "dataset.npz"
     with np.load(path) as archive:
         arrays = {key: archive[key] for key in archive.files}
     riders = {key: arrays[f"rider_{key}"] for key in RIDER_KEYS}
@@ -41,7 +41,7 @@ def per_query_metrics(labels, scores, offsets, k_ndcg, k_prec):
 
 
 def evaluate(scale, split, cfg):
-    arrays, riders = load_dataset(scale)
+    arrays, riders = load_dataset(scale, cfg)
     encoded = encode_riders(riders, cfg)                       # (n, 14)
     encoded_std = standardize(encoded, arrays["train_idx"])    # (n, 14)
 
@@ -68,6 +68,7 @@ def evaluate(scale, split, cfg):
 
     k_ndcg, k_prec = cfg["eval"]["ndcg_k"], cfg["eval"]["precision_k"]
     results = {"scale": scale, "split": split, "seed": seed,
+               "oracle_version": cfg["oracle"].get("version", 1),
                "n_queries": int(offsets.size - 1),
                "n_pool_items": int(labels.size),
                "pool_positive_rate": float(labels.mean()),
@@ -87,7 +88,7 @@ def evaluate(scale, split, cfg):
 def to_markdown(results):
     k_cols = list(next(iter(results["baselines"].values())).keys())
     lines = [f"### Baselines — scale={results['scale']}, split={results['split']}, "
-             f"seed={results['seed']}",
+             f"oracle v{results['oracle_version']}, seed={results['seed']}",
              f"Queries: {results['n_queries']}, pool items: {results['n_pool_items']}, "
              f"pool positive rate: {results['pool_positive_rate']:.3f}",
              "", "| baseline | " + " | ".join(k_cols) + " |",
@@ -103,12 +104,16 @@ def main():
     parser.add_argument("--scale", choices=["debug", "full"], default="debug")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--config", default=None)
+    parser.add_argument("--oracle-version", type=int, default=None)
     args = parser.parse_args()
     cfg = load_config(args.config)
+    if args.oracle_version is not None:
+        cfg["oracle"]["version"] = args.oracle_version
     results = evaluate(args.scale, args.split, cfg)
     out_dir = PROJECT_DIR / "results"
     out_dir.mkdir(exist_ok=True)
-    stem = f"{args.scale}_{args.split}_baselines"
+    stem = (f"{args.scale}_v{cfg['oracle'].get('version', 1)}_"
+            f"{args.split}_baselines")
     with open(out_dir / f"{stem}.json", "w", encoding="utf-8") as handle:
         json.dump(results, handle, indent=2)
     markdown = to_markdown(results)

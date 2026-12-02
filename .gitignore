@@ -1,6 +1,7 @@
 # Environment and generated artifacts (regenerate from config + seed)
 .venv/
 data/
+models/
 __pycache__/
 *.pyc
 

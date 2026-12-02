@@ -98,7 +98,13 @@ def eligibility(riders, idx):
 
 
 def soft_scores(riders, i, j, cfg):
-    """Oracle weighted-agreement score in [0, 1] for pair arrays (i, j)."""
+    """Oracle score in [0, 1] for pair arrays (i, j).
+
+    v1: weighted sum of per-feature agreements (linear in |a-b|).
+    v2: v1 base plus three observable interaction modifiers — style-conditioned
+    pace sensitivity, bike+style synergy bonus, experience–pace safety penalty —
+    then clipped to [0, 1].
+    """
     w = cfg["oracle"]["weights"]
     feats = cfg["features"]
     pace_rng = feats["pace"]["max"] - feats["pace"]["min"]
@@ -106,15 +112,38 @@ def soft_scores(riders, i, j, cfg):
     stops_rng = feats["stop_frequency"]["max"] - feats["stop_frequency"]["min"]
     weather_rng = feats["weather_tolerance"]["max"] - feats["weather_tolerance"]["min"]
     exp_rng = feats["experience"]["max_years"]
-    return (
-        w["pace"] * (1.0 - np.abs(riders["pace"][i] - riders["pace"][j]) / pace_rng)
-        + w["riding_style"] * (riders["style"][i] == riders["style"][j])
+
+    pace_term = w["pace"] * (1.0 - np.abs(riders["pace"][i] - riders["pace"][j]) / pace_rng)
+    rest = (
+        w["riding_style"] * (riders["style"][i] == riders["style"][j])
         + w["bike_type"] * (riders["bike"][i] == riders["bike"][j])
         + w["miles_per_day"] * (1.0 - np.abs(riders["miles"][i] - riders["miles"][j]) / miles_rng)
         + w["stop_frequency"] * (1.0 - np.abs(riders["stops"][i] - riders["stops"][j]) / stops_rng)
         + w["experience"] * (1.0 - np.abs(riders["experience"][i] - riders["experience"][j]) / exp_rng)
         + w["weather_tolerance"] * (1.0 - np.abs(riders["weather"][i] - riders["weather"][j]) / weather_rng)
-    )  # (m,)
+    )
+    if cfg["oracle"].get("version", 1) == 1:
+        return pace_term + rest  # (m,)
+
+    mods = cfg["oracle"]["v2_modifiers"]
+    styles = feats["riding_style"]["categories"]
+    spirited = styles.index("spirited")
+    relaxed = styles.index("relaxed")
+    style_i, style_j = riders["style"][i], riders["style"][j]
+    factor = np.where(
+        (style_i == spirited) & (style_j == spirited),
+        mods["pace_factor_both_spirited"],
+        np.where((style_i == relaxed) & (style_j == relaxed),
+                 mods["pace_factor_both_relaxed"], 1.0))
+    score = factor * pace_term + rest  # (m,)
+
+    synergy = ((riders["bike"][i] == riders["bike"][j])
+               & (style_i == style_j)) * mods["synergy_bonus_bike_and_style"]
+    exp_gap = np.abs(riders["experience"][i] - riders["experience"][j])
+    pace_max = np.maximum(riders["pace"][i], riders["pace"][j])  # level, invisible to |a-b|
+    safety = ((exp_gap > mods["safety_experience_gap_years"])
+              & (pace_max >= mods["safety_pace_min"])) * -mods["safety_penalty"]
+    return np.clip(score + synergy + safety, 0.0, 1.0)  # (m,)
 
 
 def _label_split(riders, split_idx, cfg, rng):
@@ -202,6 +231,7 @@ def build_dataset(cfg, scale_name):
     out = {"riders": riders, "train_idx": train_idx, "dev_idx": dev_idx,
            "test_idx": test_idx}
     stats = {"scale": scale_name, "seed": cfg["seed"], "n_riders": n,
+             "oracle_version": cfg["oracle"].get("version", 1),
              "split_sizes": {"train": len(train_idx), "dev": len(dev_idx),
                              "test": len(test_idx)}}
 
@@ -235,8 +265,13 @@ def build_dataset(cfg, scale_name):
     return out
 
 
-def save_dataset(data, scale_name):
-    out_dir = PROJECT_DIR / "data" / scale_name
+def data_dir(scale_name, cfg):
+    version = cfg["oracle"].get("version", 1)
+    return PROJECT_DIR / "data" / f"{scale_name}_v{version}"
+
+
+def save_dataset(data, scale_name, cfg):
+    out_dir = data_dir(scale_name, cfg)
     out_dir.mkdir(parents=True, exist_ok=True)
     arrays = {f"rider_{key}": value for key, value in data["riders"].items()}
     arrays.update({"train_idx": data["train_idx"], "dev_idx": data["dev_idx"],
@@ -257,10 +292,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--scale", choices=["debug", "full"], default="debug")
     parser.add_argument("--config", default=None)
+    parser.add_argument("--oracle-version", type=int, default=None,
+                        help="override config oracle version (1 or 2)")
     args = parser.parse_args()
     cfg = load_config(args.config)
+    if args.oracle_version is not None:
+        cfg["oracle"]["version"] = args.oracle_version
     data = build_dataset(cfg, args.scale)
-    out_dir = save_dataset(data, args.scale)
+    out_dir = save_dataset(data, args.scale, cfg)
     stats = data["stats"]
     lo, hi = cfg["oracle"]["target_positive_rate"]
     rate = stats["train"]["positive_rate"]

@@ -1,4 +1,5 @@
 """Unit tests for the synthetic generator: oracle probes, gate, ranges, leakage, determinism."""
+import copy
 import unittest
 
 import numpy as np
@@ -29,11 +30,12 @@ def make_pair(**overrides):
 
 
 class TestOracleProbes(unittest.TestCase):
-    """Counterfactual probes from the correctness-testing plan."""
+    """Counterfactual probes for the v1 base score."""
 
     @classmethod
     def setUpClass(cls):
-        cls.cfg = load_config()
+        cls.cfg = copy.deepcopy(load_config())
+        cls.cfg["oracle"]["version"] = 1  # pin: probes assert exact v1 values
 
     def test_identical_profile_scores_max(self):
         riders = make_pair()
@@ -63,6 +65,68 @@ class TestOracleProbes(unittest.TestCase):
         elig = eligibility(make_pair(), np.array([0, 1]))
         self.assertTrue(elig[0, 1])
         self.assertFalse(elig[0, 0], msg="self-pairs are never eligible")
+
+
+class TestOracleV2Probes(unittest.TestCase):
+    """Each v2 interaction must change scores exactly as configured."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = copy.deepcopy(load_config())
+        cls.cfg["oracle"]["version"] = 2
+        cls.mods = cls.cfg["oracle"]["v2_modifiers"]
+        cls.styles = cls.cfg["features"]["riding_style"]["categories"]
+
+    def _score(self, riders):
+        return soft_scores(riders, np.array([0]), np.array([1]), self.cfg)[0]
+
+    @staticmethod
+    def _desaturate():
+        """Mismatches on non-interacting features keep scores off the [0,1] clip."""
+        return dict(miles=np.array([50.0, 400.0]), stops=np.array([1, 5]),
+                    weather=np.array([1, 10]))
+
+    def test_pace_sensitivity_depends_on_style(self):
+        spirited = self.styles.index("spirited")
+        longhaul = self.styles.index("longhaul")
+        # bike mismatch removes the synergy bonus that would clip the no-gap pair
+        off_clip = dict(bike=np.array([0, 1]), **self._desaturate())
+        drops = {}
+        for name, idx in (("spirited", spirited), ("neutral", longhaul)):
+            same = make_pair(style=np.array([idx] * 2), **off_clip)
+            gap = make_pair(style=np.array([idx] * 2), pace=np.array([3, 8]),
+                            **off_clip)
+            drops[name] = self._score(same) - self._score(gap)
+        self.assertAlmostEqual(
+            drops["spirited"],
+            drops["neutral"] * self.mods["pace_factor_both_spirited"], places=10,
+            msg="same pace gap must cost more for two spirited riders")
+
+    def test_synergy_bonus_on_bike_and_style_match(self):
+        longhaul = self.styles.index("longhaul")
+        off_clip = self._desaturate()
+        base = make_pair(style=np.array([longhaul] * 2), pace=np.array([4, 6]),
+                         **off_clip)
+        no_bike = make_pair(style=np.array([longhaul] * 2), pace=np.array([4, 6]),
+                            bike=np.array([0, 1]), **off_clip)
+        expected = (self.cfg["oracle"]["weights"]["bike_type"]
+                    + self.mods["synergy_bonus_bike_and_style"])
+        self.assertAlmostEqual(self._score(base) - self._score(no_bike),
+                               expected, places=10)
+
+    def test_safety_penalty_uses_levels_not_differences(self):
+        longhaul = self.styles.index("longhaul")
+        # bike mismatch kills the synergy term; miles mismatch keeps scores off the clip
+        off_clip = dict(bike=np.array([0, 1]), miles=np.array([50.0, 400.0]))
+        risky = make_pair(style=np.array([longhaul] * 2),
+                          experience=np.array([2.0, 15.0]), pace=np.array([8, 8]),
+                          **off_clip)
+        calm = make_pair(style=np.array([longhaul] * 2),
+                         experience=np.array([2.0, 15.0]), pace=np.array([5, 5]),
+                         **off_clip)
+        # |a-b| pace features are identical for both pairs; only max(pace) differs
+        self.assertAlmostEqual(self._score(calm) - self._score(risky),
+                               self.mods["safety_penalty"], places=10)
 
 
 class TestDebugDataset(unittest.TestCase):

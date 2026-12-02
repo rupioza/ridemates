@@ -1,0 +1,238 @@
+{
+  "errors": {
+    "false_in_top3": {
+      "n": 311,
+      "noise_borderline": 198,
+      "safety_triggered": 39,
+      "synergy": 2,
+      "both_spirited": 5,
+      "both_relaxed": 53,
+      "clear_model_error": 78
+    },
+    "false_top_examples": [
+      {
+        "rank": 2,
+        "label": 0,
+        "oracle_score": 0.629,
+        "model_score": 0.42,
+        "borderline": true,
+        "safety_triggered": false,
+        "synergy": false,
+        "both_spirited": false,
+        "both_relaxed": true,
+        "query": {
+          "bike": "touring",
+          "style": "relaxed",
+          "pace": 5,
+          "miles": 211,
+          "stops": 2,
+          "exp_years": 11.9,
+          "weather": 10
+        },
+        "candidate": {
+          "bike": "standard",
+          "style": "relaxed",
+          "pace": 6,
+          "miles": 248,
+          "stops": 5,
+          "exp_years": 12.6,
+          "weather": 8
+        }
+      },
+      {
+        "rank": 3,
+        "label": 0,
+        "oracle_score": 0.592,
+        "model_score": 0.403,
+        "borderline": true,
+        "safety_triggered": false,
+        "synergy": false,
+        "both_spirited": false,
+        "both_relaxed": true,
+        "query": {
+          "bike": "touring",
+          "style": "relaxed",
+          "pace": 5,
+          "miles": 211,
+          "stops": 2,
+          "exp_years": 11.9,
+          "weather": 10
+        },
+        "candidate": {
+          "bike": "sport",
+          "style": "relaxed",
+          "pace": 7,
+          "miles": 162,
+          "stops": 5,
+          "exp_years": 12.1,
+          "weather": 5
+        }
+      },
+      {
+        "rank": 3,
+        "label": 0,
+        "oracle_score": 0.703,
+        "model_score": 0.646,
+        "borderline": true,
+        "safety_triggered": false,
+        "synergy": false,
+        "both_spirited": false,
+        "both_relaxed": false,
+        "query": {
+          "bike": "touring",
+          "style": "offroad",
+          "pace": 10,
+          "miles": 238,
+          "stops": 4,
+          "exp_years": 3.8,
+          "weather": 7
+        },
+        "candidate": {
+          "bike": "touring",
+          "style": "longhaul",
+          "pace": 9,
+          "miles": 279,
+          "stops": 3,
+          "exp_years": 10.1,
+          "weather": 6
+        }
+      }
+    ],
+    "positives_below_rank10": {
+      "n": 46,
+      "noise_borderline": 32,
+      "safety_triggered": 0,
+      "synergy": 0,
+      "both_spirited": 1,
+      "both_relaxed": 7,
+      "clear_model_error": 14
+    },
+    "missed_positive_examples": [
+      {
+        "rank": 11,
+        "label": 1,
+        "oracle_score": 0.523,
+        "model_score": 0.02,
+        "borderline": false,
+        "safety_triggered": false,
+        "synergy": false,
+        "both_spirited": false,
+        "both_relaxed": false,
+        "query": {
+          "bike": "sport",
+          "style": "spirited",
+          "pace": 7,
+          "miles": 153,
+          "stops": 4,
+          "exp_years": 10.2,
+          "weather": 3
+        },
+        "candidate": {
+          "bike": "adv",
+          "style": "longhaul",
+          "pace": 10,
+          "miles": 195,
+          "stops": 4,
+          "exp_years": 5.8,
+          "weather": 5
+        }
+      },
+      {
+        "rank": 13,
+        "label": 1,
+        "oracle_score": 0.561,
+        "model_score": 0.042,
+        "borderline": true,
+        "safety_triggered": false,
+        "synergy": false,
+        "both_spirited": false,
+        "both_relaxed": false,
+        "query": {
+          "bike": "touring",
+          "style": "offroad",
+          "pace": 3,
+          "miles": 216,
+          "stops": 2,
+          "exp_years": 10.7,
+          "weather": 7
+        },
+        "candidate": {
+          "bike": "sport",
+          "style": "relaxed",
+          "pace": 1,
+          "miles": 230,
+          "stops": 2,
+          "exp_years": 7.6,
+          "weather": 4
+        }
+      },
+      {
+        "rank": 12,
+        "label": 1,
+        "oracle_score": 0.526,
+        "model_score": 0.072,
+        "borderline": false,
+        "safety_triggered": false,
+        "synergy": false,
+        "both_spirited": false,
+        "both_relaxed": false,
+        "query": {
+          "bike": "cruiser",
+          "style": "offroad",
+          "pace": 3,
+          "miles": 199,
+          "stops": 4,
+          "exp_years": 12.4,
+          "weather": 3
+        },
+        "candidate": {
+          "bike": "sport",
+          "style": "spirited",
+          "pace": 3,
+          "miles": 50,
+          "stops": 5,
+          "exp_years": 10.0,
+          "weather": 8
+        }
+      }
+    ]
+  },
+  "fairness": [
+    {
+      "group": "age_gap<5",
+      "n": 880,
+      "mean_score_pos": 0.7113,
+      "mean_score_neg": 0.1621
+    },
+    {
+      "group": "age_gap_5_15",
+      "n": 1698,
+      "mean_score_pos": 0.7263,
+      "mean_score_neg": 0.1313
+    },
+    {
+      "group": "age_gap>15",
+      "n": 958,
+      "mean_score_pos": 0.6845,
+      "mean_score_neg": 0.0966
+    },
+    {
+      "group": "both_male",
+      "n": 2288,
+      "mean_score_pos": 0.7132,
+      "mean_score_neg": 0.1277
+    },
+    {
+      "group": "both_female",
+      "n": 126,
+      "mean_score_pos": 0.7077,
+      "mean_score_neg": 0.1369
+    },
+    {
+      "group": "mixed_sex",
+      "n": 1122,
+      "mean_score_pos": 0.713,
+      "mean_score_neg": 0.1298
+    }
+  ]
+}

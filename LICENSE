@@ -1,0 +1,31 @@
+Copyright (c) 2026 Krzysztof Rupar. All rights reserved.
+
+RideMates: learning to rank compatible riding partners.
+
+This repository is made publicly viewable for portfolio, academic-evaluation,
+and collaboration-inquiry purposes only.
+
+Permission is granted to:
+  * view and read the source code and documentation;
+  * fork the repository solely to the extent enabled by GitHub's Terms of
+    Service (such a fork conveys no additional rights under this notice);
+  * Stanford CS230 course staff may run and evaluate the code for grading.
+
+NO OTHER RIGHTS ARE GRANTED. Without the prior written permission of the
+copyright holder, you may NOT:
+  * use the code, trained models, data generator, or documentation, in whole
+    or in part, in any product, service, research project, or publication;
+  * copy, modify, merge, publish, distribute, sublicense, or sell copies of
+    any part of this repository;
+  * use this repository's contents to train or evaluate machine-learning
+    systems.
+
+For licensing, collaboration, or any other permission, contact:
+
+    Krzysztof Rupar (ruparkrzysiek@gmail.com)
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.

@@ -1,0 +1,7 @@
+{
+  "model": "two_tower_champion",
+  "split": "test",
+  "ndcg@10": 0.9427,
+  "p@10": 0.2765,
+  "auc": 0.9362
+}

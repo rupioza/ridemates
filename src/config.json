@@ -28,6 +28,7 @@
     "sex": { "categories": ["m", "f"], "probs": [0.8, 0.2] }
   },
   "oracle": {
+    "version": 2,
     "weights": {
       "pace": 0.25,
       "riding_style": 0.2,
@@ -39,7 +40,15 @@
     },
     "noise_sigma": 0.075,
     "threshold": 0.65,
-    "target_positive_rate": [0.25, 0.35]
+    "target_positive_rate": [0.25, 0.35],
+    "v2_modifiers": {
+      "pace_factor_both_spirited": 1.8,
+      "pace_factor_both_relaxed": 0.6,
+      "synergy_bonus_bike_and_style": 0.12,
+      "safety_penalty": 0.15,
+      "safety_experience_gap_years": 8,
+      "safety_pace_min": 7
+    }
   },
   "eval": { "pool_cap": 100, "ndcg_k": 10, "precision_k": 10 }
 }
